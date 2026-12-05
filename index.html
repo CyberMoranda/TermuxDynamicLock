@@ -1,286 +1,198 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberMoranda | Cognitive Intrusion Defense System</title>
-    <meta name="description" content="Next-generation behavioral intrusion detection system written in Rust.">
-    
-    <link rel="icon" type="image/png" href="assets/favicon.png">
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            /* Solid Enterprise Colors (No Transparency) */
-            --brand-primary: #0f172a;   /* Deep Navy */
-            --brand-accent: #2F5F8F;    /* Muted Blue */
-            --text-main: #f8fafc;       /* Solid White */
-            --text-muted: #94a3b8;      /* Solid Gray */
-            --bg-dark: #020617;         /* Solid Background */
-            --card-bg: #1e293b;         /* Solid Card Background */
-            --border: #334155;          /* Solid Border */
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        /* --- NAVIGATION (Solid, No Blur) --- */
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 8%;
-            border-bottom: 1px solid var(--border);
-            background-color: var(--bg-dark); /* Solid Color */
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo { 
-            display: flex; 
-            align-items: center; 
-            gap: 12px; 
-            font-weight: 800; 
-            font-size: 18px; 
-            letter-spacing: -0.5px; 
-            color: #fff;
-        }
-        .logo img {
-            height: 34px; 
-            width: auto;
-        }
-        .logo span.sub {
-            color: var(--brand-accent);
-            opacity: 1; /* Solid Opacity */
-            font-weight: 500;
-        }
-
-        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; margin-left: 24px; transition: color 0.2s; }
-        .nav-links a:hover { color: #fff; }
-
-        /* --- HERO SECTION (No Gradients, No Shadows) --- */
-        header.hero {
-            text-align: center;
-            padding: 80px 20px;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        
-        .hero-logo {
-            height: 72px;
-            width: auto;
-            margin-bottom: 24px;
-            /* Removed Drop Shadow */
-        }
-
-        .badge {
-            background-color: #1e293b; /* Solid Dark Blue */
-            color: #60a5fa;
-            border: 1px solid var(--border);
-            padding: 6px 16px;
-            border-radius: 4px; /* Less rounded for flat look */
-            font-size: 12px;
-            font-weight: 600;
-            display: inline-block;
-            margin-bottom: 24px;
-            letter-spacing: 0.5px;
-        }
-        .hero h1 {
-            font-size: 56px;
-            line-height: 1.1;
-            font-weight: 800;
-            margin-bottom: 24px;
-            color: #ffffff; /* Solid White (No Gradient) */
-        }
-        .hero p {
-            font-size: 18px;
-            color: var(--text-muted);
-            margin-bottom: 40px;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        /* --- BUTTONS (Flat) --- */
-        .btn-group { display: flex; gap: 16px; justify-content: center; }
-        .btn {
-            padding: 14px 32px;
-            border-radius: 4px; /* Less rounded */
-            font-weight: 600;
-            text-decoration: none;
-            transition: background 0.2s;
-            font-size: 14px;
-            border: none;
-        }
-        .btn-primary {
-            background-color: var(--brand-accent);
-            color: white;
-        }
-        .btn-primary:hover {
-            background-color: #3b82f6; /* Lighter Blue on Hover */
-        }
-        .btn-secondary {
-            background-color: var(--card-bg);
-            color: white;
-            border: 1px solid var(--border);
-        }
-        .btn-secondary:hover {
-            background-color: var(--border);
-        }
-
-        /* --- FEATURES GRID (Flat Cards) --- */
-        .features {
-            padding: 80px 8%;
-            background-color: var(--bg-dark);
-            border-top: 1px solid var(--border);
-        }
-        .section-title { text-align: center; margin-bottom: 60px; }
-        .section-title h2 { font-size: 32px; margin-bottom: 12px; color: #fff; }
-        .section-title p { color: var(--text-muted); }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .card {
-            background-color: var(--card-bg); /* Solid Color */
-            padding: 32px;
-            border-radius: 8px; /* Less rounded */
-            border: 1px solid var(--border);
-        }
-        
-        .icon {
-            width: 48px; height: 48px;
-            background-color: #0f172a; /* Solid Darker Blue */
-            color: var(--brand-accent);
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            font-size: 24px;
-            border: 1px solid var(--border);
-        }
-        .card h3 { font-size: 18px; margin-bottom: 12px; color: #fff; }
-        .card p { color: var(--text-muted); font-size: 14px; }
-
-        /* --- TECH STACK (Flat Labels) --- */
-        .stack {
-            padding: 60px 20px;
-            text-align: center;
-            border-top: 1px solid var(--border);
-        }
-        .stack-list {
-            display: flex;
-            justify-content: center;
-            gap: 20px; /* Reduced gap */
-            flex-wrap: wrap;
-            margin-top: 30px;
-        }
-        .stack-item { 
-            font-family: 'Roboto Mono', monospace; 
-            font-size: 13px; 
-            color: var(--text-muted); 
-            background-color: var(--card-bg); /* Solid bg */
-            border: 1px solid var(--border); 
-            padding: 8px 16px; 
-            border-radius: 4px; 
-        }
-
-        /* --- FOOTER --- */
-        footer {
-            padding: 40px 0;
-            text-align: center;
-            border-top: 1px solid var(--border);
-            font-size: 14px;
-            color: var(--text-muted);
-            background-color: var(--bg-dark);
-        }
-
-        /* Mobile Adjustments */
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 36px; }
-            .btn-group { flex-direction: column; }
-            .nav-links { display: none; }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2547">
+  <meta name="description" content="CyberMoranda CIDS is a defensive security research project exploring behavior-aware intrusion detection, explainable risk, and adaptive response.">
+  <meta property="og:title" content="CyberMoranda CIDS — Security That Thinks.">
+  <meta property="og:description" content="Understand behavior. Correlate context. Respond with intent.">
+  <meta property="og:type" content="website">
+  <title>CyberMoranda CIDS | Security That Thinks.</title>
+  <link rel="icon" type="image/png" href="cybermoranda-favicon.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <nav>
-        <div class="logo">
-            <img src="assets/logo.png" alt="CyberMoranda Logo" loading="lazy">
-            <div>CYBERMORANDA <span class="sub">.CIDS</span></div>
-        </div>
-        <div class="nav-links">
-            <a href="https://github.com/Saurabhp12/cybermoranda-cids.git" target="_blank">GitHub Repo</a>
-            <a href="#">Documentation</a>
-        </div>
-    </nav>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="CyberMoranda CIDS home">
+        <img src="assets/logo-mark.png" alt="" class="brand-mark">
+        <span class="brand-copy">
+          <span class="brand-name">CyberMoranda</span>
+          <span class="brand-product">CIDS</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#approach">Approach</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#updates">Updates</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/CyberMoranda/cybermoranda-cids" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
 
-    <header class="hero">
-        <img src="assets/logo.png" alt="CyberMoranda Logo" class="hero-logo" loading="lazy">
-        
-        <br>
-        <span class="badge">🚧 v3.6.0 MVP Under Active Development</span>
-        <h1>Cognitive Intrusion<br>Defense System</h1>
-        <p>An intelligent, behavior-based reverse proxy that detects, tarpits, and deceives attackers without relying on static signatures.</p>
-        
-        <div class="btn-group">
-            <a href="https://github.com/SaurabhPandit-Moranda" class="btn btn-primary" target="_blank">View Project on GitHub</a>
-            <a href="#" class="btn btn-secondary">Read Technical Paper</a>
+  <main id="main">
+    <section class="hero section" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> DEFENSIVE SECURITY RESEARCH</p>
+          <h1>Security that thinks <span class="accent-text">beyond the request.</span></h1>
+          <p class="hero-lede">CyberMoranda CIDS explores a more context-aware way to detect suspicious activity—connecting session history, behavioral signals and explainable risk before choosing a defensive response.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/CyberMoranda/cybermoranda-cids" target="_blank" rel="noopener noreferrer">Explore the project <span aria-hidden="true">↗</span></a>
+            <a class="button button-secondary" href="https://dev.to/cybermoranda" target="_blank" rel="noopener noreferrer">Read development notes</a>
+          </div>
+          <div class="hero-meta">
+            <span class="meta-dot"></span>
+            <span>Independent research project</span>
+            <span class="meta-separator">/</span>
+            <span>Rust-based prototype</span>
+          </div>
         </div>
-    </header>
 
-    <section class="features">
-        <div class="section-title">
-            <h2>Defense Beyond Firewalls</h2>
-            <p>Built with Rust for speed, engineered for active deception.</p>
+        <div class="product-visual" aria-label="Static visual concept of the CIDS Security Operations Center dashboard">
+          <div class="visual-topbar">
+            <div class="visual-brand"><img src="assets/logo-mark.png" alt="" /><span>CYBERMORANDA</span><small>CIDS</small></div>
+            <div class="visual-status"><i></i> INTERFACE PREVIEW</div>
+          </div>
+          <div class="visual-body">
+            <div class="visual-heading">
+              <div><span class="visual-kicker">SECURITY OPERATIONS</span><h2>Security Operations Center</h2><p>Telemetry, risk signals and response visibility</p></div>
+              <span class="preview-tag">STATIC CONCEPT</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-card"><span>TRAFFIC</span><strong>—</strong><small>Awaiting live feed</small></div>
+              <div class="metric-card"><span>ACTIVE THREATS</span><strong>—</strong><small>Session analysis</small></div>
+              <div class="metric-card"><span>POLICY ACTIONS</span><strong>—</strong><small>Response decisions</small></div>
+              <div class="metric-card"><span>DECEPTION</span><strong>—</strong><small>Isolated telemetry</small></div>
+            </div>
+            <div class="visual-panel">
+              <div class="panel-title"><div><span class="visual-kicker">ANALYSIS PIPELINE</span><h3>Behavior before response</h3></div><span class="panel-label">CIDS FLOW</span></div>
+              <div class="pipeline-mini">
+                <div class="pipe-step"><b>01</b><span>Observe</span></div><div class="pipe-arrow">→</div>
+                <div class="pipe-step"><b>02</b><span>Correlate</span></div><div class="pipe-arrow">→</div>
+                <div class="pipe-step"><b>03</b><span>Assess</span></div><div class="pipe-arrow">→</div>
+                <div class="pipe-step"><b>04</b><span>Respond</span></div>
+              </div>
+            </div>
+            <div class="visual-panel session-panel">
+              <div class="panel-title"><div><span class="visual-kicker">LIVE SESSION INTELLIGENCE</span><h3>Context-led investigation</h3></div><span class="live-indicator"><i></i> NOT CONNECTED</span></div>
+              <div class="empty-state"><span class="empty-icon">⌕</span><span>Connect a CIDS instance to view session activity.</span></div>
+            </div>
+            <p class="visual-note">Illustrative interface only — no live system or telemetry is connected.</p>
+          </div>
         </div>
-        
-        <div class="grid">
-            <div class="card">
-                <div class="icon">🧠</div>
-                <h3>Behavioral Scoring</h3>
-                <p>Tracks user intent (recon, probing, attacks) over time instead of just blocking IPs. Smart decay logic restores trust for legitimate users.</p>
-            </div>
-            <div class="card">
-                <div class="icon">🐢</div>
-                <h3>Adaptive Tarpit</h3>
-                <p>Automatically slows down suspicious requests (2s-5s delay) to frustrate automated scanners and break attack timing.</p>
-            </div>
-            <div class="card">
-                <div class="icon">🎭</div>
-                <h3>Active Deception</h3>
-                <p>Serves realistic fake admin panels and hidden honeypots (Decoy vs Real architecture) to waste attacker time and gather intel.</p>
-            </div>
-        </div>
+      </div>
     </section>
 
-    <section class="stack">
-        <p style="text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: var(--text-muted); font-weight: 700;">Powered By Rust Ecosystem</p>
-        <div class="stack-list">
-            <div class="stack-item">TOKIO ASYNC</div>
-            <div class="stack-item">HYPER / AXUM</div>
-            <div class="stack-item">BEHAVIORAL ENGINE</div>
-            <div class="stack-item">MITRE ATT&CK</div>
-        </div>
+    <section class="trust-strip">
+      <div class="container trust-inner">
+        <span>BUILT AROUND</span>
+        <strong>Behavioral context</strong><b>·</b><strong>Explainable decisions</strong><b>·</b><strong>Defensive response</strong>
+      </div>
     </section>
 
-    <footer>
-        <p>&copy; 2026 CyberMoranda Research. Built by <strong>Saurabh Pandit (Moranda)</strong>.</p>
-        <p style="font-size: 12px; margin-top: 8px; opacity: 0.5;">Designed for Imagine Cup & Defensive Security Research.</p>
-    </footer>
+    <section class="section approach-section" id="approach">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div><p class="eyebrow">THE IDEA</p><h2>A request is a data point.<br><span class="muted-heading">Behavior is the context.</span></h2></div>
+          <p class="section-lede">A single event can be ambiguous. A sequence can reveal more. CIDS is being developed to connect activity over time, weigh multiple signals and keep its decisions understandable.</p>
+        </div>
+        <div class="approach-grid">
+          <article class="approach-card">
+            <span class="card-index">01 / EVENT</span>
+            <div class="card-symbol symbol-outline">↗</div>
+            <h3>Observe activity</h3>
+            <p>Normalize incoming events and preserve useful request, session and connection context.</p>
+          </article>
+          <article class="approach-card featured-card">
+            <span class="card-index">02 / CONTEXT</span>
+            <div class="card-symbol symbol-solid">⌘</div>
+            <h3>Connect behavior</h3>
+            <p>Correlate related activity into signals instead of judging every request in isolation.</p>
+          </article>
+          <article class="approach-card">
+            <span class="card-index">03 / RESPONSE</span>
+            <div class="card-symbol symbol-outline">◎</div>
+            <h3>Respond deliberately</h3>
+            <p>Use explainable risk and policy to guide monitoring, containment or controlled deception.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
+    <section class="architecture-section section" id="architecture">
+      <div class="container architecture-wrap">
+        <div class="architecture-copy">
+          <p class="eyebrow">SYSTEM MODEL</p>
+          <h2>From telemetry<br>to a reasoned response.</h2>
+          <p class="section-lede">The CIDS pipeline is designed to make each stage inspectable—from the first normalized event to the final policy action.</p>
+          <a class="text-link" href="https://github.com/CyberMoranda/cybermoranda-cids" target="_blank" rel="noopener noreferrer">Explore the source code <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="architecture-flow" aria-label="CIDS architecture flow">
+          <div class="flow-node"><span class="flow-number">01</span><div><strong>HTTP / Host Telemetry</strong><small>Security-relevant activity</small></div><span class="flow-mark">↓</span></div>
+          <div class="flow-node"><span class="flow-number">02</span><div><strong>Event Normalizer</strong><small>Consistent security events</small></div><span class="flow-mark">↓</span></div>
+          <div class="flow-node"><span class="flow-number">03</span><div><strong>Session Context</strong><small>History and behavioral state</small></div><span class="flow-mark">↓</span></div>
+          <div class="flow-node"><span class="flow-number">04</span><div><strong>Behavior &amp; Signal Engine</strong><small>Correlation and evidence</small></div><span class="flow-mark">↓</span></div>
+          <div class="flow-node"><span class="flow-number">05</span><div><strong>Risk &amp; Confidence</strong><small>Explainable assessment</small></div><span class="flow-mark">↓</span></div>
+          <div class="flow-node flow-node-final"><span class="flow-number">06</span><div><strong>Policy &amp; Adaptive Response</strong><small>Observe · Tarpit · Contain · Deception</small></div><span class="flow-check">✓</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section capability-section" id="capabilities">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">ENGINEERING FOCUS</p>
+          <h2>Built to be inspected.<br><span class="muted-heading">Measured, not assumed.</span></h2>
+          <p class="section-lede">The current prototype focuses on explainability, controlled response and repeatable engineering validation.</p>
+        </div>
+        <div class="capability-grid">
+          <article class="capability-card"><span class="capability-no">01</span><h3>Behavioral correlation</h3><p>Connect related requests and session activity to identify patterns that isolated events may miss.</p><span class="capability-tag">SESSION CONTEXT</span></article>
+          <article class="capability-card"><span class="capability-no">02</span><h3>Explainable risk</h3><p>Keep risk decisions tied to signals, confidence and evidence that can be inspected and tuned.</p><span class="capability-tag">RISK ENGINE</span></article>
+          <article class="capability-card"><span class="capability-no">03</span><h3>Adaptive enforcement</h3><p>Support graduated defensive actions rather than relying on a single allow-or-block response.</p><span class="capability-tag">POLICY CONTROL</span></article>
+          <article class="capability-card"><span class="capability-no">04</span><h3>Controlled deception</h3><p>Explore isolated deceptive paths that can gather defensive evidence without exposing real assets.</p><span class="capability-tag">DECEPTION LAYER</span></article>
+          <article class="capability-card"><span class="capability-no">05</span><h3>Replay &amp; benchmarking</h3><p>Evaluate changes against curated baseline, holdout and adversarial scenarios with visible limitations.</p><span class="capability-tag">VALIDATION</span></article>
+          <article class="capability-card"><span class="capability-no">06</span><h3>Reverse proxy hardening</h3><p>Develop request-boundary validation, upstream isolation and resource-aware response handling.</p><span class="capability-tag">PROXY ENGINEERING</span></article>
+        </div>
+        <p class="scope-note"><strong>Project status:</strong> CIDS is an actively developed research prototype. Capabilities, validation coverage and deployment readiness continue to evolve; this page does not claim production-grade detection or protection.</p>
+      </div>
+    </section>
+
+    <section class="evidence-section section">
+      <div class="container evidence-wrap">
+        <div><p class="eyebrow">ENGINEERING PRINCIPLE</p><h2>Evidence over impressive numbers.</h2></div>
+        <p>CIDS is evaluated through controlled replay suites, regression tests and engineering checks. Benchmark results describe the tested corpus and configuration—not guaranteed real-world detection rates. False positives, false negatives, latency and resource behavior all matter.</p>
+      </div>
+    </section>
+
+    <section class="section updates-section" id="updates">
+      <div class="container updates-wrap">
+        <div class="updates-copy">
+          <p class="eyebrow">FOLLOW THE BUILD</p>
+          <h2>Research in public.<br><span class="muted-heading">Progress with proof.</span></h2>
+          <p class="section-lede">Follow implementation notes, architectural decisions and validation updates as CyberMoranda CIDS evolves.</p>
+        </div>
+        <div class="social-list">
+          <a href="https://github.com/CyberMoranda/cybermoranda-cids" target="_blank" rel="noopener noreferrer"><span>GitHub</span><small>Source code &amp; project history</small><b>↗</b></a>
+          <a href="https://dev.to/cybermoranda" target="_blank" rel="noopener noreferrer"><span>DEV Community</span><small>Engineering notes &amp; updates</small><b>↗</b></a>
+          <a href="https://www.linkedin.com/in/saurabh-pandit-3b89302ba/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><small>Professional updates</small><b>↗</b></a>
+          <a href="https://x.com/CyberMoranda" target="_blank" rel="noopener noreferrer"><span>X</span><small>Short project updates</small><b>↗</b></a>
+          <a href="https://www.instagram.com/cybermoranda/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><small>Visual updates</small><b>↗</b></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-brand" href="#top"><img src="assets/logo-mark.png" alt=""><span>CyberMoranda <b>CIDS</b></span></a>
+      <p>Security That Thinks.</p>
+      <span class="footer-note">Independent defensive security research</span>
+    </div>
+  </footer>
 </body>
 </html>
